@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Nursing Vocabulary Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        text-align: center;
+        color: white;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: auto;
+        background: rgba(0,0,0,0.2);
+        padding: 20px;
+        border-radius: 15px;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .question {
+        font-size: 28px;
+        margin: 20px 0;
+        font-weight: bold;
+    }
+
+    .options button {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 18px;
+        background: white;
+        color: black;
+    }
+
+    .options button:hover {
+        background: #ffe066;
+    }
+
+    .correct {
+        background: #28a745 !important;
+        color: white !important;
+    }
+
+    .wrong {
+        background: #dc3545 !important;
+        color: white !important;
+    }
+
+    #nextBtn {
+        margin-top: 15px;
+        padding: 10px 20px;
+        font-size: 18px;
+        display: none;
+    }
+
+    .score {
+        font-size: 22px;
+        margin: 10px;
+    }
+
+    .level {
+        font-size: 20px;
+        color: #ffeb3b;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇩🇪 German Nursing Vocabulary Game</h1>
+    <div class="level" id="level">Level 1</div>
+    <div class="score">Score: <span id="score">0</span></div>
+
+    <div class="question" id="question"></div>
+
+    <div class="options" id="options"></div>
+
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+
+const levels = [
+
+[
+{de:"die Aufnahme", en:"admission"},
+{de:"der Patient", en:"patient"},
+{de:"die Patientin", en:"female patient"},
+{de:"die Krankenversicherung", en:"health insurance"},
+{de:"die Krankengeschichte", en:"medical history"},
+{de:"die Beschwerden", en:"symptoms/complaints"},
+{de:"die Allergie", en:"allergy"},
+{de:"die Vorerkrankung", en:"pre-existing illness"},
+{de:"die Medikamente", en:"medications"},
+{de:"die Operation", en:"surgery"},
+{de:"der Notfall", en:"emergency"},
+{de:"die Einwilligung", en:"consent"}
+],
+
+[
+{de:"Blutdruck messen", en:"measure blood pressure"},
+{de:"Puls messen", en:"measure pulse"},
+{de:"Temperatur messen", en:"measure temperature"},
+{de:"Verbände wechseln", en:"change dressings"},
+{de:"Medikamente verabreichen", en:"administer medication"},
+{de:"mobilisieren", en:"mobilize patient"},
+{de:"lagern", en:"position patient"},
+{de:"waschen", en:"wash patient"},
+{de:"unterstützen", en:"support"},
+{de:"beobachten", en:"observe"},
+{de:"dokumentieren", en:"document"}
+],
+
+[
+{de:"die Mobilisation", en:"mobilization"},
+{de:"das Gehen", en:"walking"},
+{de:"die Gehhilfe", en:"walking aid"},
+{de:"der Rollstuhl", en:"wheelchair"},
+{de:"der Rollator", en:"walker"},
+{de:"die Krücke", en:"crutch"},
+{de:"das Bettgitter", en:"bed rail"},
+{de:"die Lagerung", en:"positioning"},
+{de:"die Umlagerung", en:"repositioning"},
+{de:"die Sturzgefahr", en:"risk of falling"}
+]
+
+];
+
+let currentLevel = 0;
+let currentQuestion = 0;
+let score = 0;
+
+function shuffle(arr){
+    return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion(){
+
+    document.getElementById("level").innerText =
+    `Level ${currentLevel + 1}`;
+
+    const data = levels[currentLevel];
+    const item = data[currentQuestion];
+
+    document.getElementById("question").innerText = item.de;
+
+    let options = [item.en];
+
+    while(options.length < 4){
+        const random =
+        data[Math.floor(Math.random()*data.length)].en;
+
+        if(!options.includes(random)){
+            options.push(random);
+        }
+    }
+
+    options = shuffle(options);
+
+    const optionsDiv =
+    document.getElementById("options");
+
+    optionsDiv.innerHTML = "";
+
+    options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(btn, option, item.en);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById("nextBtn").style.display = "none";
+}
+
+function checkAnswer(button, selected, correct){
+
+    const buttons =
+    document.querySelectorAll(".options button");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if(selected === correct){
+        button.classList.add("correct");
+        score += 10;
+        document.getElementById("score").innerText = score;
+    } else {
+        button.classList.add("wrong");
+
+        buttons.forEach(btn=>{
+            if(btn.innerText === correct){
+                btn.classList.add("correct");
+            }
+        });
+    }
+
+    document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+function nextQuestion(){
+
+    currentQuestion++;
+
+    if(currentQuestion >= levels[currentLevel].length){
+
+        currentLevel++;
+
+        if(currentLevel >= levels.length){
+
+            document.querySelector(".container").innerHTML =
+            `
+            <h1>🎉 Congratulations!</h1>
+            <h2>You completed all levels.</h2>
+            <h2>Final Score: ${score}</h2>
+            <button onclick="location.reload()">
+            Play Again
+            </button>
+            `;
+            return;
+        }
+
+        alert(`Level ${currentLevel} Unlocked!`);
+        currentQuestion = 0;
+    }
+
+    loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
